@@ -1,5 +1,9 @@
-﻿using System.Windows;
+﻿using Microsoft.Win32;
 using Regex_Shapovalova.Classes.Common;
+using System;
+using System.Windows;
+using System.Windows.Input;
+using System.Windows.Media.Imaging;
 
 namespace Regex_Shapovalova.Windows
 {
@@ -23,6 +27,24 @@ namespace Regex_Shapovalova.Windows
                 PlaceOfBirth.Text = passport.PlaceOfBirth;
                 this.EditPassports = passport;
                 BthAdd.Content = "Изменить";
+                if (!string.IsNullOrEmpty(passport.ImagePath))
+                {
+                    ImgPhoto.Source = new BitmapImage(new Uri(passport.ImagePath));
+                }
+            }
+        }
+        private void SelectImage_Click(object sender, MouseButtonEventArgs e)
+        {
+            OpenFileDialog dialog = new OpenFileDialog();
+            dialog.Filter = "Изображения (*.png;*.jpg;*.jpeg)|*.png;*.jpg;*.jpeg";
+
+            if (dialog.ShowDialog() == true)
+            {
+                if (EditPassports == null)
+                    EditPassports = new Classes.Passport();
+
+                EditPassports.ImagePath = dialog.FileName;
+                ImgPhoto.Source = new BitmapImage(new Uri(dialog.FileName));
             }
         }
 
@@ -79,10 +101,10 @@ namespace Regex_Shapovalova.Windows
             }
 
             if (EditPassports == null)
-            {
                 EditPassports = new Classes.Passport();
+
+            if (!MainWindow.init.Passports.Contains(EditPassports))
                 MainWindow.init.Passports.Add(EditPassports);
-            }
 
             EditPassports.Name = Name.Text;
             EditPassports.FirstName = FirstName.Text;
@@ -93,8 +115,6 @@ namespace Regex_Shapovalova.Windows
             EditPassports.SeriesAndNumber = SeriesAndNumber.Text;
             EditPassports.DateOfBirth = DateOfBirth.Text;
             EditPassports.PlaceOfBirth = PlaceOfBirth.Text;
-
-            MainWindow.init.LoadPassport();
             this.Close();
         }
     }
